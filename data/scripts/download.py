@@ -58,22 +58,28 @@ def _clean_files() -> None:
     print("Filenames cleaned and updated.")
     
 
-if __name__ == "__main__":
-    Path(RAW_SAVE_DIR).mkdir(parents=True, exist_ok=True)
-    Path(UNZIP_DIR).mkdir(parents=True, exist_ok=True)
+def _download_and_extract(raw_dir:Path = Path(RAW_SAVE_DIR),
+                          unzip_dir:Path = Path(UNZIP_DIR),
+                          zip_path:Path = Path(ZIP_PATH),
+                          sipi_path:Path = Path(SIPI_CSV_PATH)):
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    unzip_dir.mkdir(parents=True, exist_ok=True)
 
-    if not ZIP_PATH.exists():
+    if not zip_path.exists():
         _download_dataset()
     
-    if not any(Path(UNZIP_DIR).iterdir()):
+    if not any(unzip_dir.iterdir()):
         _unzip_dataset()
     
-    if not SIPI_CSV_PATH.exists():
+    if not sipi_path.exists():
         _download_page_data()
     
-    files = Path(UNZIP_DIR).glob('**/*')
-    [shutil.move(file, Path(UNZIP_DIR)/file.name) for file in files if file.is_file()]
-    shutil.rmtree(Path(UNZIP_DIR)/'misc', ignore_errors=True)
-    
+    files = unzip_dir.glob('**/*')
+    [shutil.move(file, unzip_dir/file.name) for file in files if file.is_file()]
+    shutil.rmtree(unzip_dir/'misc', ignore_errors=True)
     _clean_files()
+
+
+if __name__ == "__main__":
+    _download_and_extract()
     
